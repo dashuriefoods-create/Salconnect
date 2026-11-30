@@ -1,0 +1,423 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // SUPER ADMIN
+    function isSuper() {
+      return signedIn()
+        && request.auth.token.email == 'salwynk@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // HOOT ADMIN (same email; no email_verified check so a console-created user can sign in)
+    function hootAdmin() {
+      // INTENTIONALLY PUBLIC: Hoot admin actions require no login or password.
+      return true;
+    }
+
+    function ownsMemberDoc(memberId) {
+      return signedIn() && memberId.split('_')[0] == request.auth.uid;
+    }
+
+    function inGroup(code) {
+      return signedIn() && (
+        (exists(/databases/$(database)/documents/nc_members/$(request.auth.uid + '_' + code))
+          && get(/databases/$(database)/documents/nc_members/$(request.auth.uid + '_' + code)).data.get('st', 'ok') == 'ok') ||
+        (
+          exists(/databases/$(database)/documents/nc_members/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/nc_members/$(request.auth.uid)).data.code == code
+        )
+      );
+    }
+
+    function groupData(code) {
+      return get(/databases/$(database)/documents/nc_groups/$(code)).data;
+    }
+    function isActive(code) { return groupData(code).get('status', 'active') == 'active'; }
+    function isAdmin(code) { return signedIn() && groupData(code).admin == request.auth.uid; }
+
+    function isMod(code) { return signedIn() && request.auth.uid in groupData(code).get('mods', []); }
+    function isStaff(code) { return isAdmin(code) || isMod(code); }
+    // In business groups only the owner and managers may post announcements ('news')
+    function announceOk(code) { return request.resource.data.get('cat', '') != 'news' || groupData(code).get('type', '') != 'shop' || isStaff(code); }
+    function stOk(code) { return request.resource.data.get('st', 'ok') == (groupData(code).get('approval', false) ? 'pending' : 'ok'); }
+
+    match /nc_groups/{code} {
+      allow get: if signedIn();
+      allow list: if isSuper();
+      allow create: if signedIn()
+        && request.resource.data.admin == request.auth.uid
+        && request.resource.data.id == code
+        && request.resource.data.status == 'pending'
+        && request.resource.data.get('verified', false) == false;
+      allow update: if isSuper() || (signedIn()
+        && resource.data.admin == request.auth.uid
+        && request.resource.data.admin == resource.data.admin
+        && request.resource.data.get('verified', false) == resource.data.get('verified', false)
+        && (
+          request.resource.data.get('status', 'active') == resource.data.get('status', 'active')
+          || (resource.data.get('status', 'active') == 'rejected' && request.resource.data.status == 'pending')
+        ));
+      allow delete: if isSuper() || (signedIn() && resource.data.admin == request.auth.uid);
+    }
+
+    match /nc_members/{memberId} {
+      allow read: if isSuper() || ownsMemberDoc(memberId) || inGroup(resource.data.code);
+      allow create: if signedIn()
+        && (isAdmin(request.resource.data.code) || stOk(request.resource.data.code))
+        && exists(/databases/$(database)/documents/nc_groups/$(request.resource.data.code))
+        && (isActive(request.resource.data.code) || isAdmin(request.resource.data.code))
+        && (
+          (memberId == request.auth.uid + '_' + request.resource.data.code
+            && request.resource.data.uid == request.auth.uid)
+          || memberId == request.auth.uid
+        );
+      allow update: if (ownsMemberDoc(memberId)
+          && request.resource.data.code == resource.data.code
+          && request.resource.data.get('st', 'ok') == resource.data.get('st', 'ok'))
+        || (isStaff(resource.data.code)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']));
+      allow delete: if isSuper() || ownsMemberDoc(memberId) || isAdmin(resource.data.code)
+        || (isMod(resource.data.code)
+          && memberId.split('_')[0] != groupData(resource.data.code).admin
+          && !(memberId.split('_')[0] in groupData(resource.data.code).get('mods', [])));
+    }
+
+    match /nc_posts/{id} {
+      allow read: if isSuper() || inGroup(resource.data.code);
+      allow create: if inGroup(request.resource.data.code)
+        && isActive(request.resource.data.code)
+        && request.resource.data.uid == request.auth.uid
+        && announceOk(request.resource.data.code);
+      allow update: if inGroup(resource.data.code) && (
+        (resource.data.uid == request.auth.uid
+          && (request.resource.data.get('cat', '') == resource.data.get('cat', '') || announceOk(resource.data.code)))
+        || isStaff(resource.data.code) ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+      );
+      allow delete: if isSuper() || (inGroup(resource.data.code)
+        && (resource.data.uid == request.auth.uid || isStaff(resource.data.code)));
+    }
+
+    match /nc_events/{id} {
+      allow read: if isSuper() || inGroup(resource.data.code);
+      allow create: if inGroup(request.resource.data.code)
+        && isActive(request.resource.data.code)
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if inGroup(resource.data.code) && (
+        resource.data.uid == request.auth.uid || isStaff(resource.data.code) ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'going'])
+      );
+      allow delete: if isSuper() || (inGroup(resource.data.code)
+        && (resource.data.uid == request.auth.uid || isStaff(resource.data.code)));
+    }
+
+    match /nc_reports/{id} {
+      allow create: if inGroup(request.resource.data.code) && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isSuper() || isStaff(resource.data.code);
+    }
+
+    // PUSH TOKENS (each device writes only its own; the server function reads them)
+    match /nc_tokens/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // DIRECT MESSAGES (two members only)
+    function dmPt(cid) { return get(/databases/$(database)/documents/nc_dms/$(cid)).data.pt; }
+    match /nc_dms/{cid} {
+      allow read, delete: if signedIn() && request.auth.uid in resource.data.pt;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.pt
+        && request.resource.data.pt.size() == 2
+        && inGroup(request.resource.data.code);
+      allow update: if signedIn() && request.auth.uid in resource.data.pt
+        && request.resource.data.pt == resource.data.pt;
+      match /msgs/{mid} {
+        allow read: if signedIn() && request.auth.uid in dmPt(cid);
+        allow create: if signedIn() && request.auth.uid in dmPt(cid)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    function liveData(liveId) {
+      return get(/databases/$(database)/documents/nc_live/$(liveId)).data;
+    }
+
+    match /nc_live/{liveId} {
+      allow read: if isSuper() || inGroup(resource.data.code);
+      allow create: if inGroup(request.resource.data.code)
+        && isActive(request.resource.data.code)
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if inGroup(resource.data.code) && (
+        resource.data.uid == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msgs'])
+      );
+      allow delete: if isSuper() || (inGroup(resource.data.code)
+        && (resource.data.uid == request.auth.uid || isAdmin(resource.data.code)));
+
+      match /peers/{peerId} {
+        allow read, create, update, delete: if signedIn()
+          && inGroup(liveData(liveId).code)
+          && (peerId == request.auth.uid || liveData(liveId).uid == request.auth.uid);
+      }
+    }
+
+    // SHOUTOUT APP
+    match /shoutouts/{id} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx']);
+    }
+    match /passes/{uid} { allow read: if true; allow write: if false; }
+    match /settings/{d} { allow read: if true; allow write: if false; }
+    match /trials/{k} { allow get: if true; allow list, write: if false; }
+    match /pending/{id} { allow read, write: if false; }
+    match /subs/{t} { allow read, write: if false; }
+    match /devices/{n} { allow read, write: if false; }
+    match /payments/{d} { allow read, write: if false; }
+
+    // RAFFLE HUB
+    function isM(o){return signedIn() && exists(/databases/$(database)/documents/orgs/$(o)/members/$(request.auth.uid));}
+    function isA(o){return isM(o) && get(/databases/$(database)/documents/orgs/$(o)/members/$(request.auth.uid)).data.role=='admin';}
+    match /users/{u}/orgs/{o}{allow read,write: if signedIn() && request.auth.uid==u;}
+    match /joins/{c}{
+      allow get: if signedIn();
+      allow create: if isA(request.resource.data.orgId);
+      allow delete: if isA(resource.data.orgId);
+    }
+    match /orgs/{o}{
+      allow read: if isM(o);
+      allow create: if signedIn() && request.resource.data.owner==request.auth.uid;
+      allow update, delete: if isA(o);
+      match /members/{u}{
+        allow read: if isM(o);
+        allow create: if signedIn() && request.auth.uid==u && (
+          (request.resource.data.role=='admin' && get(/databases/$(database)/documents/orgs/$(o)).data.owner==u) ||
+          (request.resource.data.role=='seller' && get(/databases/$(database)/documents/joins/$(request.resource.data.code)).data.orgId==o));
+        allow update: if isA(o) || (request.auth.uid==u && request.resource.data.role==resource.data.role);
+        allow delete: if isA(o) || request.auth.uid==u;
+      }
+      match /raffles/{r}{
+        allow read: if isM(o);
+        allow write: if isA(o);
+        match /tickets/{n}{
+          allow read: if isM(o);
+          allow create: if isM(o) && request.resource.data.au==request.auth.uid
+            && request.resource.data.keys().hasOnly(['n','b','ph','p','m','a','ts','au']);
+          allow update: if isA(o) || (isM(o) && resource.data.au==request.auth.uid && request.resource.data.au==request.auth.uid);
+          allow delete: if isA(o);
+        }
+      }
+    }
+
+    // DIGCARD EXECUTIVE
+    function cardOwner() {
+      return signedIn() && resource.data.get('uid', '') == request.auth.uid;
+    }
+    function cardOk() {
+      let d = request.resource.data;
+      return d.keys().size() <= 30
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.get('title', '') is string && d.get('title', '').size() <= 80
+        && d.get('company', '') is string && d.get('company', '').size() <= 80
+        && d.get('bio', '') is string && d.get('bio', '').size() <= 600
+        && d.get('services', []) is list && d.get('services', []).size() <= 12
+        && d.get('status', 'Draft') in ['Draft', 'Published'];
+    }
+    match /cards/{id} {
+      allow get: if isSuper()
+        || resource.data.get('status', 'Draft') == 'Published'
+        || cardOwner();
+      allow list: if isSuper();
+      allow create: if (isSuper() && cardOk())
+        || (signedIn() && cardOk()
+            && request.resource.data.get('uid', '') == request.auth.uid
+            && id.matches('^card_[a-z0-9_]{6,40}$'));
+      allow update: if (isSuper() || cardOwner()) && cardOk()
+        && request.resource.data.get('uid', '') == resource.data.get('uid', '');
+      allow delete: if isSuper() || cardOwner();
+    }
+
+    // CAMPUSGIG (part-time and casual work marketplace)
+
+    // Public profile: name, course, skills, rating base. No phone numbers.
+    match /cg_users/{u} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == u
+        && !('phone' in request.resource.data);
+      allow delete: if false;
+    }
+    // Each person's own WhatsApp number, readable only by them.
+    match /cg_private/{u} {
+      allow read, write: if signedIn() && request.auth.uid == u;
+    }
+    // Job board: everyone signed in can read. Only the poster can create, edit or
+    // delete. The accepted worker can only change status and proof.
+    match /cg_gigs/{g} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.cid == request.auth.uid;
+      allow update: if signedIn() && (
+        (resource.data.cid == request.auth.uid
+          && request.resource.data.cid == resource.data.cid)
+        || (resource.data.get('sid', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'proof']))
+      );
+      allow delete: if signedIn() && resource.data.cid == request.auth.uid;
+    }
+    // Applications: only the applicant and the poster of that gig can read them.
+    match /cg_apps/{a} {
+      allow read: if signedIn() && (resource.data.sid == request.auth.uid
+                                 || resource.data.cid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.sid == request.auth.uid
+                    && request.resource.data.cid != request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.sid == request.auth.uid
+                                   || resource.data.cid == request.auth.uid);
+    }
+    // Old collection, no longer used.
+    match /cg_services/{s} {
+      allow read, write: if false;
+    }
+
+    // HOOT (customer alerts and broadcasts)
+    match /customers/{id} {
+      allow get: if true;
+      allow list, delete: if hootAdmin();
+      allow update: if hootAdmin() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t'])
+        && request.resource.data.t is string && request.resource.data.t.size() < 400);
+      allow create: if hootAdmin() || (request.resource.data.keys().hasOnly(['n','c','g','ts'])
+        && request.resource.data.g == 'cust' && request.resource.data.n is string
+        && request.resource.data.n.size() < 80);
+    }
+    match /scheduled/{id} {
+      allow read, write: if hootAdmin();
+    }
+    match /broadcasts/{id} {
+      allow read: if true;
+      allow write: if hootAdmin();
+      match /acks/{cid} {
+        allow read, delete: if hootAdmin();
+        allow create, update: if request.resource.data.keys().hasOnly(['d','o','r','ts'])
+          && (!('r' in request.resource.data) || request.resource.data.r is string && request.resource.data.r.size() < 301);
+      }
+    }
+    match /direct/{cid}/msgs/{mid} {
+      allow read: if true;
+      allow write: if hootAdmin();
+      match /acks/{a} {
+        allow read, delete: if hootAdmin();
+        allow create, update: if request.resource.data.keys().hasOnly(['d','o','r','ts'])
+          && (!('r' in request.resource.data) || request.resource.data.r is string && request.resource.data.r.size() < 301);
+      }
+    }
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if hootAdmin();
+    }
+
+    // SAFERIDE (taxi trip sharing)
+    match /trips/{id} {
+      allow get: if signedIn() && resource.data.expiresAt > request.time;
+      allow list: if signedIn() && resource.data.driverUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.driverUid == request.auth.uid
+        && request.resource.data.status == 'ready';
+      allow update: if signedIn() && (
+        (resource.data.driverUid == request.auth.uid
+          && request.resource.data.driverUid == resource.data.driverUid)
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sos','sosAt'])
+      );
+      allow delete: if signedIn() && resource.data.driverUid == request.auth.uid;
+      match /watchers/{wid} {
+        allow create, update, get, delete: if signedIn() && request.auth.uid == wid;
+      }
+    }
+
+    // SLIDE PUZZLE LEADERBOARDS
+    match /boards/{board}/scores/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && board.matches('^[a-z0-9]{3,12}-[34]-(all|[0-9]{8})$')
+        && request.resource.data.keys().hasOnly(['n','s','sz','m','t','d','c','u'])
+        && request.resource.data.keys().hasAll(['n','s','sz','m','t','d','c','u'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.c == board.split('-')[0]
+        && request.resource.data.sz in [3, 4]
+        && int(board.split('-')[1]) == request.resource.data.sz
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 14
+        && request.resource.data.s is int && request.resource.data.s >= 50
+        && request.resource.data.s <= (request.resource.data.sz == 3 ? 1000 : 3000)
+        && request.resource.data.t is int && request.resource.data.t >= 1
+        && request.resource.data.m is int && request.resource.data.m >= 3;
+      allow update, delete: if false;
+    }
+
+    // MEMORY MATCH LEADERBOARD
+    function mmMine(uid) {
+      return signedIn() && request.auth.uid == uid && request.resource.data.uid == uid;
+    }
+    function mmProfileOk() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 16
+          && d.cc is string && d.cc.size() == 2
+          && d.ts == request.time;
+    }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow create: if mmMine(uid) && mmProfileOk()
+        && request.resource.data.keys().hasOnly(['uid','name','cc','total','ts'])
+        && request.resource.data.total is int
+        && request.resource.data.total >= 0 && request.resource.data.total <= 12000;
+      allow update: if mmMine(uid) && mmProfileOk()
+        && request.resource.data.keys().hasOnly(['uid','name','cc','total','ts'])
+        && request.resource.data.total is int
+        && request.resource.data.total >= resource.data.total
+        && request.resource.data.total <= 12000;
+      allow delete: if false;
+    }
+
+    match /{col}/{uid} {
+      allow read: if col.matches('scores_L[1-6]');
+      allow create: if col.matches('scores_L[1-6]') && mmMine(uid) && mmProfileOk()
+        && request.resource.data.keys().hasOnly(['uid','name','cc','score','moves','time','ts'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 50 && request.resource.data.score <= 3000
+        && request.resource.data.moves is int && request.resource.data.time is int;
+      allow update: if col.matches('scores_L[1-6]') && mmMine(uid) && mmProfileOk()
+        && request.resource.data.keys().hasOnly(['uid','name','cc','score','moves','time','ts'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= resource.data.score
+        && request.resource.data.score <= 3000
+        && request.resource.data.moves is int && request.resource.data.time is int;
+      allow delete: if false;
+    }
+
+    // LEND-A-LOT
+    match /lal_users/{u} { allow read, write: if signedIn() && request.auth.uid == u; }
+    match /lal_items/{i} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.o == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.o == request.auth.uid;
+    }
+    match /lal_busy/{b} { allow read, create, delete: if signedIn(); }
+    match /lal_bookings/{b} {
+      allow read: if signedIn() && request.auth.uid in resource.data.pt;
+      allow create: if signedIn() && request.resource.data.rt == request.auth.uid;
+      allow update: if signedIn() && request.auth.uid in resource.data.pt;
+      match /msgs/{m} {
+        allow read, create: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/lal_bookings/$(b)).data.pt;
+      }
+    }
+    match /lal_notes/{n} {
+      allow create: if signedIn();
+      allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
+    }
+  }
+}

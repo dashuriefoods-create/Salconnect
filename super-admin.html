@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081522">
+<meta name="robots" content="noindex,nofollow">
+<title>Stay Connected · Super Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#F6F6FD;--pn:#fff;--ln:#E3E5F5;--ink:#12142E;--mut:#666C94;--co:#2F4BFF;--ok:#0FA56F;--warn:#E08A00;--bad:#D6336C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.w{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:22px 0 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mut{color:var(--mut)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--co);color:#fff;font-weight:600}
+button.g{background:#E9ECFF;color:var(--co)}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.s{padding:7px 11px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.st{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.st b{display:block;font-size:26px;line-height:1.1}.st span{color:var(--mut);font-size:13px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px}
+.card.pend{border-color:var(--warn);background:#FFF9EC}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#E9ECFF;color:var(--co)}
+.tag.active{background:#DDF6EC;color:var(--ok)}.tag.pending{background:#FFEFCF;color:var(--warn)}.tag.rejected{background:#FFE0EB;color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{background:#F1F2FB;border-radius:8px;padding:3px 9px;font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.code{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+input{font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;width:100%;margin:8px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.tabs button{background:#fff;color:var(--ink);border:1px solid var(--ln)}.tabs button.on{background:var(--co);color:#fff;border-color:var(--co)}
+.center{text-align:center;padding:60px 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12142E;color:#fff;padding:10px 16px;border-radius:10px;z-index:9}
+/* midnight navy + champagne gold */
+:root{--bg:#081522;--pn:#172B40;--ln:rgba(198,166,107,.20);--ink:#fff;--mut:#B9C3D0;--co:#C6A66B;--ok:#2BB673;--warn:#C6A66B;--bad:#E5566D;color-scheme:dark}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top center,rgba(198,166,107,.08),transparent 40%),#081522;background-attachment:fixed;line-height:1.6}
+h1{font-weight:700}h2{font-weight:600;letter-spacing:.02em}
+.card,.st{background:linear-gradient(180deg,rgba(23,43,64,.96),rgba(8,21,34,.98));border:1px solid rgba(198,166,107,.2);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:18px}
+.st b{color:#E8D5A5}
+.card.pend{border-color:#C6A66B;background:linear-gradient(180deg,rgba(23,43,64,.96),rgba(8,21,34,.98))}
+button{background:linear-gradient(100deg,#9A7B45,#D8BE86 32%,#E8D5A5 50%,#D8BE86 68%,#9A7B45);color:#081522;font-weight:700;border-radius:14px}
+button.g{background:transparent;color:#E8D5A5;border:1px solid rgba(198,166,107,.34)}button.ok{background:#2BB673;color:#04210f}button.bad{background:#E5566D;color:#fff}
+.tag{background:rgba(198,166,107,.14);color:#E8D5A5}.tag.active{background:rgba(43,182,115,.18);color:#5FE0A0}.tag.pending{background:rgba(198,166,107,.16);color:#E8D5A5}.tag.rejected{background:rgba(229,86,109,.18);color:#FF8FA1}
+.chip{background:#0F1F31;border:1px solid rgba(198,166,107,.2);color:#B9C3D0}
+input{background:rgba(8,21,34,.7);color:#fff;border:1px solid rgba(198,166,107,.34);border-radius:16px}input:focus{outline:0;border-color:#C6A66B;box-shadow:0 0 0 3px rgba(198,166,107,.18)}
+.tabs button{background:#0F1F31;color:#fff;border:1px solid rgba(198,166,107,.2);border-radius:99px;font-weight:500}.tabs button.on{background:linear-gradient(100deg,#BC9C5E,#EBDCB4 50%,#BC9C5E);color:#081522;border-color:#C6A66B;font-weight:700}
+.toast{background:linear-gradient(100deg,#9A7B45,#D8BE86 32%,#E8D5A5 50%,#D8BE86 68%,#9A7B45);color:#081522}
+
+body{background:radial-gradient(ellipse at 50% -10%,rgba(60,90,130,.28),transparent 55%),#081522 fixed}
+h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:600}
+.card,.st{background:linear-gradient(160deg,#1A3048,#172B40 55%,#132438);border:1px solid rgba(198,166,107,.22);border-radius:18px}
+button{background:linear-gradient(135deg,#A98B50,#C6A66B 38%,#E8D5A5 62%,#C6A66B 82%,#A98B50);color:#081522}
+.st b{color:#E8D5A5}
+</style></head><body>
+<div class="w" id="app"><div class="center mut">Loading…</div></div>
+<script>
+/* ===== SETUP ===== */
+const SUPER_ADMIN_EMAIL='salwynk@gmail.com'; // must match the email in firestore.rules
+const PRICE=10;
+const FB={apiKey:"AIzaSyDkYpzVsVbzaNaM6W2p1-Ggc_w4YYXBfT4",authDomain:"stayco-38f76.firebaseapp.com",projectId:"stayco-38f76",storageBucket:"stayco-38f76.firebasestorage.app",messagingSenderId:"44424328968",appId:"1:44424328968:web:8a10d0e60d3419e4dd1ebd"};
+firebase.initializeApp(FB);
+const auth=firebase.auth(),db=firebase.firestore(),P='nc_';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>t?new Date(t).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):'before payment checks';
+let D=null,filter='all',q='';
+let tt;const toast=m=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),2600)};
+
+function login(msg){$('#app').innerHTML=`<div class="center"><h1>Super Admin</h1><p class="mut">Stay Connected</p>${msg?`<p style="color:var(--bad)">${esc(msg)}</p>`:''}<button id="gin">Sign in with Google</button></div>`;
+ $('#gin').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(/popup/.test(e.code||''))auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else login(e.message)}}}
+
+auth.onAuthStateChanged(u=>{
+ if(!u||u.isAnonymous)return login();
+ if((u.email||'').toLowerCase()!==SUPER_ADMIN_EMAIL.toLowerCase()){return auth.signOut().then(()=>login('That Google account is not the super admin.'))}
+ load()});
+
+async function load(){
+ $('#app').innerHTML='<div class="center mut">Loading stats…</div>';
+ try{
+  const [g,m,p,e]=await Promise.all(['groups','members','posts','events'].map(c=>db.collection(P+c).get()));
+  const groups=g.docs.map(d=>({...d.data(),id:d.id})),members=m.docs.map(d=>d.data()),posts=p.docs.map(d=>d.data()),events=e.docs.map(d=>d.data());
+  const by=a=>a.reduce((o,x)=>((o[x.code]=o[x.code]||[]).push(x),o),{});
+  const bm=by(members),bp=by(posts),be=by(events);
+  groups.forEach(x=>{x.status=x.status||'active';x.mem=bm[x.id]||[];x.po=bp[x.id]||[];x.ev=be[x.id]||[];x.img=x.po.filter(y=>y.img).length;
+   const c=x.mem.find(y=>(y.uid||y.id)===x.admin);x.creator=c?c.name:''});
+  groups.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  D={groups,members,posts,events,
+   users:new Set(members.map(x=>x.uid||x.id)).size,
+   images:posts.filter(x=>x.img).length,
+   comments:posts.reduce((n,x)=>n+(x.comments||[]).length,0),
+   likes:posts.reduce((n,x)=>n+(x.likes||[]).length,0),
+   paid:groups.filter(x=>x.status==='active'&&x.payRef).length};
+  draw()
+ }catch(err){console.error(err);$('#app').innerHTML=`<div class="center"><p style="color:var(--bad)">Couldn’t load: ${esc(err.message)}</p><p class="mut">Check that the new rules are published and the email matches.</p><button id="rt">Try again</button> <button class="g" id="so">Sign out</button></div>`;$('#rt').onclick=load;$('#so').onclick=()=>auth.signOut()}}
+
+const cnt=s=>D.groups.filter(g=>g.status===s).length;
+function gcard(g){const pend=g.status==='pending';
+ return `<div class="card ${pend?'pend':''}"><div class="row"><div><b style="font-size:16px">${esc(g.name)}</b> <span class="tag ${g.status}">${g.status}</span><div class="mut" style="font-size:13px">${esc(g.type||'')} · created ${fmt(g.createdAt)}${g.creator?' · by '+esc(g.creator):''}</div></div><span class="code">${esc(g.id)}</span></div>
+ <div class="chips"><span class="chip">👥 ${g.mem.length} members</span><span class="chip">📝 ${g.po.length} posts</span><span class="chip">🖼️ ${g.img} images</span><span class="chip">📅 ${g.ev.length} events</span></div>
+ ${g.payRef?`<div style="font-size:14px">PayFast reference: <b>${esc(g.payRef)}</b></div>`:''}
+ <div class="acts"><button class="s" data-a="vf" data-id="${esc(g.id)}">${g.verified?'Remove verified':'✔ Mark verified'}</button>${g.status!=='active'?`<button class="ok s" data-a="ap" data-id="${esc(g.id)}">✓ Payment verified, switch on</button>`:''}${g.status==='pending'?`<button class="bad s" data-a="rj" data-id="${esc(g.id)}">✕ Can’t verify</button>`:''}${g.status==='active'?`<button class="g s" data-a="sus" data-id="${esc(g.id)}">Pause group</button>`:''}<button class="g s" data-a="del" data-id="${esc(g.id)}" style="color:var(--bad)">Delete</button></div></div>`}
+
+function draw(){
+ const list=D.groups.filter(g=>(filter==='all'||g.status===filter)&&(!q||(g.name+' '+g.id+' '+(g.payRef||'')+' '+(g.creator||'')).toLowerCase().includes(q)));
+ const pend=D.groups.filter(g=>g.status==='pending');
+ const T=(k,l)=>`<button class="${filter===k?'on':''}" data-a="f" data-k="${k}">${l}</button>`;
+ $('#app').innerHTML=`<div class="bar"><div><h1>Super Admin</h1><div class="mut" style="font-size:13px">Stay Connected</div></div><div><button class="g s" data-a="rf">↻ Refresh</button> <button class="g s" data-a="so">Sign out</button></div></div>
+ <h2>Overview</h2><div class="grid">
+ <div class="st"><b>${D.groups.length}</b><span>Groups</span></div>
+ <div class="st"><b>${D.users}</b><span>Users (unique)</span></div>
+ <div class="st"><b>${D.members.length}</b><span>Memberships</span></div>
+ <div class="st"><b>R${D.paid*PRICE}</b><span>Verified payments (${D.paid})</span></div>
+ <div class="st"><b>${D.posts.length}</b><span>Posts live now</span></div>
+ <div class="st"><b>${D.images}</b><span>Images live now</span></div>
+ <div class="st"><b>${D.comments}</b><span>Comments · ${D.likes} likes</span></div>
+ <div class="st"><b>${D.events.length}</b><span>Get-togethers</span></div></div>
+ <p class="mut" style="font-size:13px">Posts expire after 7 days, so post and image numbers show what is live right now, not lifetime totals.</p>
+ ${pend.length?`<h2 style="color:var(--warn)">⏳ Waiting for payment check (${pend.length})</h2>${pend.map(gcard).join('')}`:''}
+ <h2>All groups</h2><div class="tabs">${T('all','All ('+D.groups.length+')')}${T('active','Active ('+cnt('active')+')')}${T('pending','Pending ('+cnt('pending')+')')}${T('rejected','Rejected ('+cnt('rejected')+')')}</div>
+ <input id="sq" placeholder="Search name, code, payment reference" value="${esc(q)}">
+ ${list.map(gcard).join('')||'<p class="mut">No groups to show.</p>'}`;
+ const i=$('#sq');i.oninput=()=>{q=i.value.trim().toLowerCase();const pos=i.selectionStart;draw();const n=$('#sq');n.focus();n.setSelectionRange(pos,pos)}}
+
+async function setStatus(id,status,extra){await db.collection(P+'groups').doc(id).update({status,...extra})}
+async function wipe(code){for(const c of['posts','events','members']){const s=await db.collection(P+c).where('code','==',code).get();await Promise.all(s.docs.map(d=>d.ref.delete()))}await db.collection(P+'groups').doc(code).delete()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ try{
+  if(a==='f'){filter=b.dataset.k;draw()}
+  else if(a==='rf')load();
+  else if(a==='so')auth.signOut();
+  else if(a==='vf'){const g=D.groups.find(x=>x.id===id);await setStatus(id,g.status||'active',{verified:!g.verified});toast('Updated');load()}else if(a==='ap'){await setStatus(id,'active',{approvedAt:Date.now(),paidUntil:Date.now()+365*864e5});toast('Group switched on');load()}
+  else if(a==='rj'){if(!confirm('Mark this payment as not verified? The creator can send a new reference.'))return;await setStatus(id,'rejected');toast('Marked as not verified');load()}
+  else if(a==='sus'){if(!confirm('Pause this group? Members will see the verification screen until you switch it on again.'))return;await setStatus(id,'rejected');toast('Group paused');load()}
+  else if(a==='del'){if(!confirm('Permanently delete this group with all its members, posts and events?'))return;await wipe(id);toast('Group deleted');load()}
+ }catch(err){console.error(err);toast('Failed: '+err.message)}});
+</script></body></html>
