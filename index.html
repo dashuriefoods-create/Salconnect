@@ -285,6 +285,15 @@ nav .plus i svg{width:19px;height:19px;stroke:#081522;opacity:1}
 .mch button.on{background:var(--gold);color:#081522;border-color:var(--gold);font-weight:700}
 .pm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .pm span{font-size:12.5px;padding:5px 10px;border-radius:99px;background:rgba(198,166,107,.16)}
+
+.act{flex-wrap:nowrap;gap:8px}
+.act button{flex:1 1 auto;padding:9px 8px;white-space:nowrap}
+.act .mo{flex:0 0 auto;padding:9px 14px;font-size:16px;line-height:1}
+.act2{display:flex;gap:8px;margin-top:10px}
+.act2 button{flex:1;background:transparent;border:1px solid var(--line);color:#B9C3D0;font:500 13px var(--font);padding:9px 10px;border-radius:11px;cursor:pointer}
+.act2 .dg{color:#E58A8A;border-color:rgba(229,138,138,.35)}
+.ctag{margin-left:auto;align-self:flex-start;font:600 11.5px var(--font);opacity:.85;white-space:nowrap}
+.ph{align-items:flex-start}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script></head>
 <body><div id="inst" hidden></div><div id="app"></div><div id="sh"></div><nav id="nav" aria-label="Sections"></nav>
 <script>
@@ -419,9 +428,10 @@ function welcome(){const inv=V.invite,c=inv?true:V.flow==='join';applyRoles(inv?
  <p class="note">${fs?'Private to your group. Only people with your code can join.':'Demo mode: data stays on this device.'}</p></div></div>`}
 
 function post(p){const c=CAT[p.cat]||CAT.life||['📌','Other','#8A4DFF'],m=mem(p.uid),n=(p.likes||[]).length,liked=(p.likes||[]).includes(MY),cm=p.comments||[],pc=PCOL[m?.path]||'#9B6BFF';
- return `<article class="post ${p.mile?'mile':''}">${p.mile?'<span class="rib">🎉 A big moment</span>':''}<div class="ph"><button class="lnk" data-a="jr" data-id="${p.uid}" aria-label="${esc(m?.name||p.name)}’s journey"><span class="rg" style="--rc:${pc}">${av(p.name,44)}</span></button><div class="n"><b>${esc(m?.name||p.name)}</b><small>${m?PATH[m.path][0]+' '+esc(m.where||PATH[m.path][1])+' · ':''}${ago(p.at)}${p.edited?' · edited':''} · ${Math.max(1,Math.ceil((p.at+WEEK-Date.now())/864e5))}d left</small></div></div>
+ return `<article class="post ${p.mile?'mile':''}">${p.mile?'<span class="rib">🎉 A big moment</span>':''}<div class="ph"><button class="lnk" data-a="jr" data-id="${p.uid}" aria-label="${esc(m?.name||p.name)}’s journey"><span class="rg" style="--rc:${pc}">${av(p.name,44)}</span></button><div class="n"><b>${esc(m?.name||p.name)}</b><small>${m?PATH[m.path][0]+' '+esc(m.where||PATH[m.path][1])+' · ':''}${ago(p.at)}${p.edited?' · edited':''} · ${Math.max(1,Math.ceil((p.at+WEEK-Date.now())/864e5))}d left</small></div><span class="ctag" style="color:${c[2]}">${c[0]} ${esc(c[1])}</span></div>
  ${pmeta(p)}${p.poster&&p.img?'':`<p>${rich(p.text)}</p>`}${p.place?`<div class="mut">📍 ${esc(p.place)}</div>`:''}${p.img?`<img loading="lazy" alt="Photo shared by ${esc(m?.name||p.name)}" src="${esc(p.img.replace('/upload/','/upload/w_900,q_auto,f_auto/'))}">`:''}${media(p)}
- <div class="act"><span class="chip" style="--c:${c[2]};cursor:default">${c[0]} ${c[1]}</span><button class="${liked?'on':''}" data-a="like" data-id="${p.id}">${p.mile?'👏':'❤️'} ${n||''} ${p.mile?'Proud of you':'Like'}</button><button data-a="cm" data-id="${p.id}">💬 ${cm.length||''} Comment</button>${(!biz()||grp?.share||grp?.admin===MY)?`<button data-a="shr" data-id="${p.id}">↗ Share</button>`:''}${p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud?`<button data-a="postp" data-id="${p.id}">🖼️ Poster</button>`:''}${p.uid===MY||isStaff(MY)?`<button data-a="editp" data-id="${p.id}" aria-label="Edit post">Edit</button><button data-a="delp" data-id="${p.id}" aria-label="Delete post">Delete</button>`:`<button data-a="rep" data-id="${p.id}">🚩 Report</button>`}</div>
+ <div class="act"><button class="${liked?'on':''}" data-a="like" data-id="${p.id}">${p.mile?'👏':'❤️'} ${n||''} ${p.mile?'Proud':'Like'}</button><button data-a="cm" data-id="${p.id}">💬 ${cm.length||''} Comment</button>${(!biz()||grp?.share||grp?.admin===MY)?`<button data-a="shr" data-id="${p.id}">↗ Share</button>`:''}${(()=>{const mine=p.uid===MY||isStaff(MY),pst=p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud;return `<button class="mo ${V.more===p.id?'on':''}" data-a="more" data-id="${p.id}" aria-label="More options" aria-expanded="${V.more===p.id}">⋯</button>`})()}</div>${V.more===p.id?`<div class="act2">${p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud?`<button data-a="postp" data-id="${p.id}">🖼️ Poster</button>`:''}${p.uid===MY||isStaff(MY)?`<button data-a="editp" data-id="${p.id}">✏️ Edit</button><button class="dg" data-a="delp" data-id="${p.id}">🗑️ Delete</button>`:`<button data-a="rep" data-id="${p.id}">🚩 Report</button>`}</div>`:''}
+
  ${V.open===p.id?`${cm.slice().sort((a,b)=>a.at-b.at).map(x=>`<div class="cm"><b>${esc(x.name)}</b> ${esc(x.text)}${x.edited?' <span class="mut">(edited)</span>':''}${x.uid===MY?` <button class="lnk" style="font-size:12px;color:var(--co)" data-a="editc" data-id="${p.id}" data-at="${x.at}">Edit</button> <button class="lnk" style="font-size:12px;color:var(--co)" data-a="delc" data-id="${p.id}" data-at="${x.at}">Delete</button>`:''}</div>`).join('')}<div style="display:flex;gap:8px;margin-top:10px"><input id="ci-${p.id}" placeholder="Write something kind…" maxlength="300"><button class="btn s" data-a="send" data-id="${p.id}">Send</button></div>`:''}</article>`}
 
 const hero=()=>{const st=stats(),ad=mem(grp?.admin),mods=(grp?.mods||[]).map(mem).filter(Boolean);
@@ -527,10 +537,10 @@ gsign:async()=>{const au=firebase.auth(),prov=new firebase.auth.GoogleAuthProvid
   let path=val('j-path');const okp=g.paths&&g.paths.length?g.paths:DEF_P;if(!okp.includes(path))path=okp[0];
   st='saving your profile';await DB.put('members',{id:MY+'_'+code,uid:MY,code,name,path,where:val('j-where'),city:val('j-city'),joined:Date.now(),st:(!create&&g.approval)?'pending':'ok',...(REF&&REF!==MY?{ref:REF}:{})});
   store.setItem(P+'myname',name);await loadGroup(code);if(!create)pushTo({type:'join',code});scrollTo(0,0);toast(create&&fs?'Group created. We’re verifying your payment':g.approval&&!create?'Request sent. An admin will approve you':'Welcome to '+g.name+' 💛')}catch(e){console.error(e);toast('Could not '+(create?'create the group':'join')+' while '+st+': '+(e.message||e))}},
- cat:d=>{V.cat=d.c;render()},cm:d=>{V.open=V.open===d.id?null:d.id;render()},
+ cat:d=>{V.cat=d.c;render()},cm:d=>{V.open=V.open===d.id?null:d.id;render()},more:d=>{V.more=V.more===d.id?null:d.id;render()},
  like:async d=>{const p=S.posts.find(x=>x.id===d.id);await DB.arr('posts',d.id,'likes',MY,(p.likes||[]).includes(MY));if(!(p.likes||[]).includes(MY))pushTo({type:'like',pid:d.id})},
  send:async d=>{const t=val('ci-'+d.id);if(!t)return;await DB.arr('posts',d.id,'comments',{uid:MY,name:me().name,text:t.slice(0,300),at:Date.now()});pushTo({type:'comment',pid:d.id})},
- delp:async d=>{if(confirm('Delete this post?'))await DB.del('posts',d.id)},
+ delp:async d=>{V.more=null;if(confirm('Delete this post?'))await DB.del('posts',d.id)},
  compose:composer,
  editp:d=>composer(S.posts.find(x=>x.id===d.id)),pick:d=>$('#f-'+d.k).click(),rec:d=>recorder(d.k),poster:mkPoster,postp:d=>postPoster(d.id),rmimg:()=>{M.img='';M.poster=0;attSt()},rmvid:()=>{M.vid='';attSt()},rmdoc:()=>{M.doc=null;attSt()},rmaud:()=>{M.aud=null;attSt()},
  golive:d=>{if(biz()&&grp?.admin!==MY)return toast('Only the group owner can go live here');if(!fs)return toast('Live needs the online version');const e=d&&d.id?S.events.find(x=>x.id===d.id):null;open(`<h2>🎙️ Start a voice chat</h2><label for="l-t">Title</label><input id="l-t" value="${e?esc(e.title):''}" placeholder="e.g. Reunion braai"><p class="mut">Voice only. Your microphone starts when you tap the button and members can listen live. Works best for small groups and uses very little data.</p><div style="display:flex;gap:10px"><button class="btn" data-a="golive2" data-id="${e?e.id:''}">🎙️ Go live</button><button class="btn g" data-a="shut">Cancel</button></div>`)},
