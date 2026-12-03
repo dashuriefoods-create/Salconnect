@@ -58,13 +58,12 @@ button{background:linear-gradient(135deg,#A98B50,#C6A66B 38%,#E8D5A5 62%,#C6A66B
 <script>
 /* ===== SETUP ===== */
 const SUPER_ADMIN_EMAIL='salwynk@gmail.com'; // must match the email in firestore.rules
-const PRICE=10;
 const FB={apiKey:"AIzaSyDkYpzVsVbzaNaM6W2p1-Ggc_w4YYXBfT4",authDomain:"stayco-38f76.firebaseapp.com",projectId:"stayco-38f76",storageBucket:"stayco-38f76.firebasestorage.app",messagingSenderId:"44424328968",appId:"1:44424328968:web:8a10d0e60d3419e4dd1ebd"};
 firebase.initializeApp(FB);
 const auth=firebase.auth(),db=firebase.firestore(),P='nc_';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=t=>t?new Date(t).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):'before payment checks';
+const fmt=t=>t?new Date(t).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):'earlier';
 let D=null,filter='all',q='';
 let tt;const toast=m=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),2600)};
 
@@ -90,36 +89,29 @@ async function load(){
    users:new Set(members.map(x=>x.uid||x.id)).size,
    images:posts.filter(x=>x.img).length,
    comments:posts.reduce((n,x)=>n+(x.comments||[]).length,0),
-   likes:posts.reduce((n,x)=>n+(x.likes||[]).length,0),
-   paid:groups.filter(x=>x.status==='active'&&x.payRef).length};
+   likes:posts.reduce((n,x)=>n+(x.likes||[]).length,0)};
   draw()
  }catch(err){console.error(err);$('#app').innerHTML=`<div class="center"><p style="color:var(--bad)">Couldn’t load: ${esc(err.message)}</p><p class="mut">Check that the new rules are published and the email matches.</p><button id="rt">Try again</button> <button class="g" id="so">Sign out</button></div>`;$('#rt').onclick=load;$('#so').onclick=()=>auth.signOut()}}
 
-const cnt=s=>D.groups.filter(g=>g.status===s).length;
-function gcard(g){const pend=g.status==='pending';
- return `<div class="card ${pend?'pend':''}"><div class="row"><div><b style="font-size:16px">${esc(g.name)}</b> <span class="tag ${g.status}">${g.status}</span><div class="mut" style="font-size:13px">${esc(g.type||'')} · created ${fmt(g.createdAt)}${g.creator?' · by '+esc(g.creator):''}</div></div><span class="code">${esc(g.id)}</span></div>
+function gcard(g){
+ return `<div class="card"><div class="row"><div><b style="font-size:16px">${esc(g.name)}</b><div class="mut" style="font-size:13px">${esc(g.type||'')} · created ${fmt(g.createdAt)}${g.creator?' · by '+esc(g.creator):''}</div></div><span class="code">${esc(g.id)}</span></div>
  <div class="chips"><span class="chip">👥 ${g.mem.length} members</span><span class="chip">📝 ${g.po.length} posts</span><span class="chip">🖼️ ${g.img} images</span><span class="chip">📅 ${g.ev.length} events</span></div>
- ${g.payRef?`<div style="font-size:14px">PayFast reference: <b>${esc(g.payRef)}</b></div>`:''}
- <div class="acts"><button class="s" data-a="vf" data-id="${esc(g.id)}">${g.verified?'Remove verified':'✔ Mark verified'}</button>${g.status!=='active'?`<button class="ok s" data-a="ap" data-id="${esc(g.id)}">✓ Payment verified, switch on</button>`:''}${g.status==='pending'?`<button class="bad s" data-a="rj" data-id="${esc(g.id)}">✕ Can’t verify</button>`:''}${g.status==='active'?`<button class="g s" data-a="sus" data-id="${esc(g.id)}">Pause group</button>`:''}<button class="g s" data-a="del" data-id="${esc(g.id)}" style="color:var(--bad)">Delete</button></div></div>`}
+ <div class="acts"><button class="s" data-a="vf" data-id="${esc(g.id)}">${g.verified?'Remove verified':'✔ Mark verified'}</button><button class="g s" data-a="del" data-id="${esc(g.id)}" style="color:var(--bad)">Delete</button></div></div>`}
 
 function draw(){
- const list=D.groups.filter(g=>(filter==='all'||g.status===filter)&&(!q||(g.name+' '+g.id+' '+(g.payRef||'')+' '+(g.creator||'')).toLowerCase().includes(q)));
- const pend=D.groups.filter(g=>g.status==='pending');
- const T=(k,l)=>`<button class="${filter===k?'on':''}" data-a="f" data-k="${k}">${l}</button>`;
- $('#app').innerHTML=`<div class="bar"><div><h1>Super Admin</h1><div class="mut" style="font-size:13px">Stay Connected</div></div><div><button class="g s" data-a="rf">↻ Refresh</button> <button class="g s" data-a="so">Sign out</button></div></div>
+ const list=D.groups.filter(g=>!q||(g.name+' '+g.id+' '+(g.creator||'')).toLowerCase().includes(q));
+   $('#app').innerHTML=`<div class="bar"><div><h1>Super Admin</h1><div class="mut" style="font-size:13px">Stay Connected</div></div><div><button class="g s" data-a="rf">↻ Refresh</button> <button class="g s" data-a="so">Sign out</button></div></div>
  <h2>Overview</h2><div class="grid">
  <div class="st"><b>${D.groups.length}</b><span>Groups</span></div>
  <div class="st"><b>${D.users}</b><span>Users (unique)</span></div>
  <div class="st"><b>${D.members.length}</b><span>Memberships</span></div>
- <div class="st"><b>R${D.paid*PRICE}</b><span>Verified payments (${D.paid})</span></div>
  <div class="st"><b>${D.posts.length}</b><span>Posts live now</span></div>
  <div class="st"><b>${D.images}</b><span>Images live now</span></div>
  <div class="st"><b>${D.comments}</b><span>Comments · ${D.likes} likes</span></div>
  <div class="st"><b>${D.events.length}</b><span>Get-togethers</span></div></div>
  <p class="mut" style="font-size:13px">Posts expire after 7 days, so post and image numbers show what is live right now, not lifetime totals.</p>
- ${pend.length?`<h2 style="color:var(--warn)">⏳ Waiting for payment check (${pend.length})</h2>${pend.map(gcard).join('')}`:''}
- <h2>All groups</h2><div class="tabs">${T('all','All ('+D.groups.length+')')}${T('active','Active ('+cnt('active')+')')}${T('pending','Pending ('+cnt('pending')+')')}${T('rejected','Rejected ('+cnt('rejected')+')')}</div>
- <input id="sq" placeholder="Search name, code, payment reference" value="${esc(q)}">
+ <h2>All groups (${D.groups.length})</h2>
+ <input id="sq" placeholder="Search name or code" value="${esc(q)}">
  ${list.map(gcard).join('')||'<p class="mut">No groups to show.</p>'}`;
  const i=$('#sq');i.oninput=()=>{q=i.value.trim().toLowerCase();const pos=i.selectionStart;draw();const n=$('#sq');n.focus();n.setSelectionRange(pos,pos)}}
 
@@ -130,9 +122,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='f'){filter=b.dataset.k;draw()}
   else if(a==='rf')load();
   else if(a==='so')auth.signOut();
-  else if(a==='vf'){const g=D.groups.find(x=>x.id===id);await setStatus(id,g.status||'active',{verified:!g.verified});toast('Updated');load()}else if(a==='ap'){await setStatus(id,'active',{approvedAt:Date.now(),paidUntil:Date.now()+365*864e5});toast('Group switched on');load()}
-  else if(a==='rj'){if(!confirm('Mark this payment as not verified? The creator can send a new reference.'))return;await setStatus(id,'rejected');toast('Marked as not verified');load()}
-  else if(a==='sus'){if(!confirm('Pause this group? Members will see the verification screen until you switch it on again.'))return;await setStatus(id,'rejected');toast('Group paused');load()}
+  else if(a==='vf'){const g=D.groups.find(x=>x.id===id);await setStatus(id,g.status||'active',{verified:!g.verified});toast('Updated');load()}
   else if(a==='del'){if(!confirm('Permanently delete this group with all its members, posts and events?'))return;await wipe(id);toast('Group deleted');load()}
  }catch(err){console.error(err);toast('Failed: '+err.message)}});
 </script></body></html>
