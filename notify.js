@@ -38,7 +38,12 @@ exports.handler = async (event) => {
       const q = await db.collection('nc_members').where('code', '==', code).get();
       return q.docs.map(d => d.data()).filter(m => m.st !== 'pending').map(m => m.uid);
     };
-    const others = async () => (await allMembers()).filter(u => u !== me);
+    const others = async () => {
+      const ids = new Set(await allMembers());
+      try { (await db.collection('nc_tokens').where('codes', 'array-contains', code).get()).docs.forEach(d => ids.add(d.id)); } catch (e) { console.warn('codes lookup', e.message); }
+      ids.delete(me);
+      return [...ids];
+    };
     const gname = g.name || 'your group';
     let uids = [], msg, pref;
 

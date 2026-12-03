@@ -39,8 +39,8 @@ async function sendTo(uids, msg, pref) {
     if (pref && ((x.prefs || {}).off || []).includes(pref)) return;
     (x.tokens || []).forEach(t => { tokens.push(t); owner[t] = uniq[i]; });
   });
-  if (!tokens.length) return { tokens: 0, sent: 0 };
-  let sent = 0;
+  if (!tokens.length) return { users: uniq.length, tokens: 0, sent: 0 };
+  let sent = 0; const errs = [];
   for (let i = 0; i < tokens.length; i += 500) {
     const chunk = tokens.slice(i, i + 500);
     const res = await admin.messaging().sendEachForMulticast({
@@ -52,14 +52,14 @@ async function sendTo(uids, msg, pref) {
     sent += res.successCount;
     const dead = {};
     res.responses.forEach((r, k) => {
-      if (!r.success && r.error && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(r.error.code || '')) {
+      if (!r.success && r.error && /registration-token-not-registered|invalid-registration-token/.test(r.error.code || '')) {
         const t = chunk[k]; (dead[owner[t]] = dead[owner[t]] || []).push(t);
-      } else if (!r.success) console.warn('push failed', r.error && r.error.code);
+      } else if (!r.success) { errs.push(r.error && r.error.code); console.warn('push failed', r.error && r.error.code, r.error && r.error.message); }
     });
     await Promise.all(Object.entries(dead).map(([u, ts]) =>
       db.collection('nc_tokens').doc(u).set({ tokens: admin.firestore.FieldValue.arrayRemove(...ts) }, { merge: true }).catch(() => {})));
   }
-  return { tokens: tokens.length, sent };
+  return { users: uniq.length, tokens: tokens.length, sent, errs: errs.slice(0, 3) };
 }
 
 module.exports = { init, json, authUser, sendTo, admin };
