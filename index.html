@@ -285,6 +285,10 @@ nav .plus i svg{width:19px;height:19px;stroke:#081522;opacity:1}
 /* tablet + desktop */
 @media(min-width:700px){.w{max-width:720px;padding-left:28px;padding-right:28px}.hero2{margin-left:-28px;margin-right:-28px;padding-left:32px;padding-right:32px}.card,.post{padding:24px}nav{width:min(90vw,560px)}}
 @media(min-width:1100px){.w{max-width:780px}body{font-size:16px}.wi{max-width:560px}}
+
+.bellb{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:var(--card,#fff);color:var(--ink,#222);box-shadow:0 2px 10px rgba(0,0,0,.28);font-size:20px;display:none;align-items:center;justify-content:center;cursor:pointer}
+.bellb b{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#E4572E;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
+.nrow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(128,128,128,.25);padding:10px 2px;color:inherit;font:inherit;cursor:pointer}.nrow.new{font-weight:700}.nrow small{display:block;font-weight:400;opacity:.65}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script></head>
 <body><div id="inst" hidden></div><div id="app"></div><div id="sh"></div><nav id="nav" aria-label="Sections"></nav>
 <script>
@@ -439,7 +443,7 @@ function meTab(){const m=me()||{};
  <div style="margin-top:14px"><button class="btn s" data-a="saveme">Save changes</button> <button class="btn s g" data-a="leave">Leave group</button></div></div>
  ${gCard()}${xferCard()}${prefCard()}<h3 style="margin:18px 0 8px">${BZ('My timeline','My posts')}</h3>${S.posts.filter(p=>p.uid===MY).sort((a,b)=>b.at-a.at).map(post).join('')||'<p class="mut">Your story starts with your first post.</p>'}`}
 
-function render(){applyRoles(grp);
+function render(){bellUpdate();applyRoles(grp);
  applyTheme(V.invite?.g?.theme||grp?.theme);
  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&MY&&document.activeElement.closest('#app'))return;
  const nav=$('#nav');
@@ -510,6 +514,11 @@ gsign:async()=>{const au=firebase.auth(),prov=new firebase.auth.GoogleAuthProvid
  cat:d=>{V.cat=d.c;render()},cm:d=>{V.open=V.open===d.id?null:d.id;render()},
  like:async d=>{const p=S.posts.find(x=>x.id===d.id);await DB.arr('posts',d.id,'likes',MY,(p.likes||[]).includes(MY));if(!(p.likes||[]).includes(MY))pushTo({type:'like',pid:d.id})},
  send:async d=>{const t=val('ci-'+d.id);if(!t)return;await DB.arr('posts',d.id,'comments',{uid:MY,name:me().name,text:t.slice(0,300),at:Date.now()});pushTo({type:'comment',pid:d.id})},
+ bell:()=>{const s0=nSeen(),L=notifs(),pend=grp&&isStaff(MY)?(S.pend||[]).length:0,u=(()=>{try{return unread()}catch(e){return 0}})();
+  open(`<h2>Notifications</h2>${pend?`<button class="nrow new" data-a="ntab" data-nt="class">🙋 ${pend} join request${pend>1?'s':''} waiting<small>Tap to review</small></button>`:''}${u?`<button class="nrow new" data-a="ntab" data-nt="dm">💬 ${u} unread chat${u>1?'s':''}<small>Tap to open</small></button>`:''}${L.map(x=>`<button class="nrow ${x.at>s0?'new':''}" data-a="ntab" data-nt="${x.tab}">${x.i} ${esc(x.t)}<small>${ago(x.at)}</small></button>`).join('')||(pend||u?'':'<p class="mut">Nothing new yet. New posts, events and comments will show here.</p>')}
+  <p class="mut" style="margin:14px 0 8px;font-size:13px">${esc(pushStatus())}</p>${fs&&pushOK()&&Notification.permission!=='granted'&&Notification.permission!=='denied'?'<button class="btn s" data-a="push" style="margin-right:8px">Turn on phone alerts</button>':''}${fs&&pushOK()&&Notification.permission==='granted'?'<button class="btn s g" data-a="pushtest" style="margin-right:8px">Send a test</button>':''}<button class="btn s g" data-a="shut">Close</button>`);
+  store.setItem(P+'nseen_'+CODE,String(Date.now()));bellUpdate()},
+ ntab:d=>{shut();V.tab=d.nt;render();scrollTo(0,0)},
  savep:async d=>{const o=S.posts.find(x=>x.id===d.id);if(!o)return;try{await DB.put('posts',{id:d.id,saved:!o.saved});toast(o.saved?'Post will expire normally again':'Post saved. It won’t expire after '+POST_DAYS+' days')}catch(e){toast('Could not update the post. '+gErr(e))}},
  delp:async d=>{if(confirm('Delete this post?'))await DB.del('posts',d.id)},
  compose:composer,
@@ -675,6 +684,15 @@ const loadPrefs=()=>{if(!fs||!MY)return;fs.collection(P+'tokens').doc(MY).get().
 const prefCard=()=>pushOK()?`<div class="card"><h3 style="font-size:17px">🔔 Notification alerts</h3><p class="mut" style="margin:6px 0 10px">Choose what you want to be alerted about on this account.</p>${PREFS.map(([k,l])=>`<label class="tk"><input type="checkbox" data-a="pref" data-k="${k}" ${PREF.includes(k)?'':'checked'}> ${l}</label>`).join('')}<button class="btn s g" data-a="pushtest" style="margin-top:12px">Send me a test alert</button></div>`:'<div class="card"><h3 style="font-size:17px">🔔 Notification alerts</h3><p class="mut" style="margin:6px 0 0">This browser can’t receive alerts. Open the app in Chrome, or on iPhone add it to your Home Screen first. Alerts don’t work in private or incognito tabs.</p></div>';
 const pushTo=async o=>{if(!fs||!VAPID_KEY)return;try{const k=await firebase.auth().currentUser.getIdToken(),r=await fetch('/.netlify/functions/notify',{method:'POST',headers:{Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok){const t=await r.text();console.warn('notify',r.status,t);if(!pushTo.w){pushTo.w=1;let m='';try{m=JSON.parse(t).error||''}catch(x){}toast('Alerts could not be sent ('+r.status+')'+(m?': '+m:''))}}}catch(e){console.warn('notify',e)}};
 const pushCard=()=>pushOK()&&Notification.permission==='default'?'<div class="card"><b>🔔 Stay in the loop</b><p class="mut" style="margin:6px 0 14px">Get alerts for new posts, comments, likes, events, messages and live broadcasts, even when the app is closed.</p><button class="btn s" data-a="push">Turn on notifications</button></div>':'';
+const nSeen=()=>+store.getItem(P+'nseen_'+CODE)||0;
+function notifs(){const out=[],sn=(t,n)=>(t||'').replace(/\s+/g,' ').slice(0,n),nm=u=>mem(u)?.name||'Someone';
+ (S.posts||[]).forEach(p=>{if(p.uid!==MY)out.push({at:p.at,i:'📝',t:nm(p.uid)+' posted'+(p.text?': '+sn(p.text,70):''),tab:'feed'});if(p.uid===MY)(p.comments||[]).forEach(c=>{if(c.uid!==MY)out.push({at:c.at,i:'💬',t:(c.name||'Someone')+' commented on your post: '+sn(c.text,60),tab:'feed'})})});
+ (S.events||[]).forEach(e=>{if(e.uid!==MY)out.push({at:e.at,i:'📅',t:nm(e.uid)+' planned: '+sn(e.title,60),tab:'events'})});
+ return out.sort((a,b)=>b.at-a.at).slice(0,40)}
+function bellCount(){const s=nSeen();let n=notifs().filter(x=>x.at>s).length;if(grp&&isStaff(MY))n+=(S.pend||[]).length;try{n+=unread()}catch(e){}return n}
+function bellUpdate(){let b=$('#bell');if(!b){b=document.createElement('button');b.id='bell';b.type='button';b.className='bellb';b.setAttribute('data-a','bell');b.setAttribute('aria-label','Notifications');document.body.appendChild(b)}
+ const on=!!(MY&&grp&&me()&&!V.adding&&!V.wait&&(grp.status||'active')==='active');b.style.display=on?'flex':'none';if(!on)return;const n=bellCount();b.innerHTML='🔔'+(n?`<b>${n>99?'99+':n}</b>`:'')}
+function pushStatus(){if(!fs)return'Phone alerts need an online group (demo mode is on).';if(!pushOK())return'This browser can’t receive phone alerts. On iPhone, add the app to your Home Screen first.';const p=Notification.permission;return p==='granted'?'Phone alerts are on for this device.':p==='denied'?'Phone alerts are blocked. Tap the lock icon by the address bar, choose Permissions, then allow Notifications.':'Phone alerts are off. Turn them on to be told about new posts even when the app is closed.'}
 const unread=()=>S.dms.filter(c=>c.lastUid!==MY&&c.lastAt>((c.seen||{})[MY]||0)).length;
 function dms(){const L=S.dms.slice().sort((a,b)=>b.lastAt-a.lastAt),oth=c=>c.pt.find(x=>x!==MY);
  return `${voiceBlock()}<h2 style="margin-bottom:10px">Messages</h2>${pushOK()&&Notification.permission!=='granted'?`<div class="card"><b>🔔 Get notified</b><p class="mut" style="margin:4px 0 10px">${Notification.permission==='denied'?'Notifications are switched off for this site in your browser. Tap the lock icon by the address bar, choose Permissions, allow Notifications, then try again. They also do not work in private or incognito tabs.':'Know when someone messages you, even when the app is closed.'}</p><button class="btn s" data-a="push">Turn on notifications</button></div>`:''}${L.map(c=>{const o=oth(c),n=(mem(o)||{}).name||(c.names||{})[o]||'Member',un=c.lastUid!==MY&&c.lastAt>((c.seen||{})[MY]||0);return `<button class="row" data-a="dm" data-id="${esc(o)}">${av(n)}<span class="n"><b>${esc(n)}</b><small>${c.lastUid===MY?'You: ':''}${esc(c.last||'')}</small></span>${un?'<span class="live" style="background:var(--co);color:var(--coink)">New</span>':''}</button>`}).join('')||'<div class="card"><p class="mut">No conversations yet. Pick someone below to say hi.</p></div>'}<h3 style="margin:18px 0 6px">Start a message</h3>${S.members.filter(m=>(m.uid||m.id)!==MY).map(m=>`<button class="row" data-a="dm" data-id="${esc(m.uid||m.id)}">${av(m.name)}<span class="n"><b>${esc(m.name)}</b><small>${esc(m.where||'')}</small></span></button>`).join('')||'<p class="mut">No other members yet.</p>'}`}
