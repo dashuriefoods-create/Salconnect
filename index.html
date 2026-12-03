@@ -286,18 +286,66 @@ nav .plus i svg{width:19px;height:19px;stroke:#081522;opacity:1}
 .pm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .pm span{font-size:12.5px;padding:5px 10px;border-radius:99px;background:rgba(198,166,107,.16)}
 
-.act{flex-wrap:nowrap;gap:8px}
-.act button{flex:1 1 auto;padding:9px 8px;white-space:nowrap}
-.act .mo{flex:0 0 auto;padding:9px 14px;font-size:16px;line-height:1}
-.act2{display:flex;gap:8px;margin-top:10px}
-.act2 button{flex:1;background:transparent;border:1px solid var(--line);color:#B9C3D0;font:500 13px var(--font);padding:9px 10px;border-radius:11px;cursor:pointer}
-.act2 .dg{color:#E58A8A;border-color:rgba(229,138,138,.35)}
-.ctag{margin-left:auto;align-self:flex-start;font:600 11.5px var(--font);opacity:.85;white-space:nowrap}
-.ph{align-items:flex-start}
+/* ===== Premium glass post card ===== */
+article.post{position:relative;border-radius:24px;padding:20px 18px 10px;margin-bottom:20px;background:linear-gradient(155deg,rgba(26,50,78,.84) 0%,rgba(12,27,45,.92) 55%,rgba(8,19,33,.96) 100%);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(198,166,107,.32);box-shadow:0 22px 44px -14px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(232,213,165,.16),inset 0 -26px 44px -32px rgba(0,0,0,.55)}
+article.post::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 0% 0%,rgba(232,213,165,.10),transparent 60%),radial-gradient(90% 40% at 100% 100%,rgba(198,166,107,.06),transparent 70%)}
+article.post.mile{border-color:rgba(232,213,165,.7);box-shadow:0 22px 44px -14px rgba(0,0,0,.65),0 0 0 1px rgba(198,166,107,.3),0 0 34px rgba(198,166,107,.16),inset 0 1px 0 rgba(232,213,165,.25)}
+article.post.mo-open{z-index:30}
+@media(hover:hover){article.post:hover{transform:translateY(-2px);border-color:rgba(232,213,165,.5)}}
 
-.pm{gap:4px 12px;margin:12px 0 0}
-.pm span{background:none;padding:0;border-radius:0;font-size:12.5px;color:var(--t3)}
-.ph small{white-space:normal}
+article.post .ph{display:flex;align-items:center;gap:13px}
+article.post .rg{padding:3px;border-radius:50%;display:grid;background:linear-gradient(135deg,#F3E6BC,#C6A66B 45%,#7C6535);box-shadow:0 0 0 4px rgba(198,166,107,.10),0 8px 18px rgba(0,0,0,.45)}
+article.post .rg .av{border:2px solid #0B1A2B;box-shadow:none;width:48px;height:48px;font-size:16px}
+article.post .ph .n b{display:flex;align-items:center;gap:6px;font:700 16.5px var(--font);letter-spacing:-.01em;color:var(--t1)}
+article.post .ph small{display:block;margin-top:2px;font:500 12.5px var(--font);color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb{display:inline-grid;flex:none;width:18px;height:18px;filter:drop-shadow(0 0 6px rgba(198,166,107,.55))}
+.vb svg{width:18px;height:18px}.vb .vf1{fill:#D9BE82}.vb .vf2{fill:none;stroke:#081522;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.dd{position:relative;margin-left:auto;align-self:flex-start;flex:none}
+.dd .mo{width:38px;height:34px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--t2);font:700 13px/1 var(--font);letter-spacing:2px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.dd .mo:active{transform:scale(.9)}
+@media(hover:hover){.dd .mo:hover{background:rgba(198,166,107,.1);color:var(--gold-l)}}
+.dm{position:absolute;right:0;top:40px;z-index:20;min-width:176px;padding:6px;border-radius:16px;background:rgba(9,22,37,.97);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(198,166,107,.38);box-shadow:0 20px 44px rgba(0,0,0,.65);animation:ddin .16s ease both;transform-origin:top right}
+@keyframes ddin{from{opacity:0;transform:scale(.94) translateY(-4px)}}
+.dm button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--t1);text-align:left;padding:11px 12px;border-radius:11px;font:500 14px var(--font);cursor:pointer}
+.dm button:active{background:rgba(198,166,107,.16)}
+@media(hover:hover){.dm button:hover{background:rgba(198,166,107,.1)}}
+.dm .dg{color:#F09A9A}
+
+article.post .pb{margin-top:16px}
+article.post .pt{font:700 21px/1.2 'Playfair Display',Georgia,serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gold-l)}
+article.post .gd{display:block;height:1.5px;margin:11px 0 12px;border-radius:2px;background:linear-gradient(90deg,#E8D5A5,rgba(198,166,107,.55) 45%,rgba(198,166,107,0))}
+article.post .pc{display:inline-flex;align-items:center;gap:9px;margin:0 16px 4px 0;color:var(--t2);text-decoration:none;font:500 15px var(--font);letter-spacing:.02em}
+article.post .pi{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;background:rgba(198,166,107,.14);border:1px solid rgba(198,166,107,.3)}
+article.post .pb p{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:var(--t1)}
+article.post .pb>p:first-child{margin-top:0}
+
+article.post .ft{position:relative;margin:16px 0 0;border-radius:18px;overflow:hidden;border:1px solid rgba(198,166,107,.28);box-shadow:0 12px 26px -10px rgba(0,0,0,.6)}
+article.post .ft img{margin:0;border:0;border-radius:0;max-height:none;width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+article.post .ft.ps img{aspect-ratio:auto;object-fit:contain;background:#081522}
+article.post .ft .fo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,21,34,0) 52%,rgba(8,21,34,.62) 100%),linear-gradient(135deg,rgba(232,213,165,.10),transparent 40%)}
+
+article.post .pm{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+article.post .pm .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:99px;background:rgba(198,166,107,.09);border:1px solid rgba(198,166,107,.4);color:var(--gold-l);font:600 12px var(--font);letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(232,213,165,.08)}
+article.post .pm .pill i{font-style:normal;font-size:13px}
+article.post .pm .pill.cat{background:rgba(198,166,107,.14)}
+
+article.post .eg{display:flex;align-items:center;gap:16px;margin-top:16px;font:500 13px var(--font);color:var(--t2)}
+article.post .eg button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+article.post .eg button:active{opacity:.7}
+
+article.post .act{display:flex;flex-wrap:nowrap;gap:6px;margin-top:14px;padding:8px 0 6px;border-top:1px solid rgba(198,166,107,.16)}
+article.post .act button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:11px 6px;border:0;border-radius:14px;background:transparent;color:var(--t2);font:600 13.5px var(--font);cursor:pointer;transition:background .2s,color .2s,transform .15s,box-shadow .25s}
+article.post .act button:active{transform:scale(.93);background:rgba(198,166,107,.14)}
+@media(hover:hover){article.post .act button:hover{background:rgba(198,166,107,.09);color:var(--gold-l)}}
+article.post .act .on{color:var(--gold-l);background:rgba(198,166,107,.12);box-shadow:0 0 22px rgba(198,166,107,.22),inset 0 0 0 1px rgba(198,166,107,.28)}
+.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+article.post .act .on .hi{fill:#E8B04B;stroke:#E8D5A5;filter:drop-shadow(0 0 5px rgba(232,176,75,.6))}
+article.post .act .pop{animation:glowp .7s ease-out}
+article.post .act .pop .hi{animation:hpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hpop{0%{transform:scale(1)}30%{transform:scale(1.55) rotate(-10deg)}60%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes glowp{0%{box-shadow:0 0 0 0 rgba(198,166,107,.55)}100%{box-shadow:0 0 0 16px rgba(198,166,107,0)}}
+@media(prefers-reduced-motion:reduce){article.post,article.post *{animation:none!important;transition:none!important}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script></head>
 <body><div id="inst" hidden></div><div id="app"></div><div id="sh"></div><nav id="nav" aria-label="Sections"></nav>
 <script>
@@ -325,7 +373,7 @@ const ACTS={coffee:['☕','Coffee break'],eating:['🍽️','Eating out'],braai:
 const wmo=(c,day)=>c===0?[day?'☀️':'🌙','Clear']:c===1?[day?'🌤️':'🌙','Mostly clear']:c===2?['⛅','Partly cloudy']:c===3?['☁️','Overcast']:c===45||c===48?['🌫️','Foggy']:c>=51&&c<=57?['🌦️','Drizzle']:c>=61&&c<=67?['🌧️','Rain']:c>=71&&c<=77?['❄️','Snow']:c>=80&&c<=82?['🌦️','Showers']:c>=95?['⛈️','Thunderstorm']:['🌡️','Weather'];
 const stamp=t=>new Date(t).toLocaleString('en-ZA',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const wxLine=w=>`${w.i} ${w.t}°C${w.fl!=null&&w.fl!==w.t?' (feels '+w.fl+'°)':''}${w.c?' · '+esc(w.c):''}`;
-const pmeta=(p,c)=>{const a=[];if(c)a.push(`<span style="color:${c[2]}">${c[0]} ${esc(c[1])}</span>`);if(p.mood&&MOODS[p.mood])a.push(`<span>${MOODS[p.mood][0]} Feeling ${MOODS[p.mood][1].toLowerCase()}</span>`);if(p.act&&ACTS[p.act])a.push(`<span>${ACTS[p.act][0]} ${ACTS[p.act][1]}</span>`);if(p.wx)a.push(`<span>${wxLine(p.wx)}</span>`);return a.length?`<div class="pm">${a.join('')}</div>`:''};
+const pmeta=(p,c)=>{const a=[];if(c)a.push(`<span class=\"pill cat\" style=\"--c:${c[2]}\"><i>${c[0]}</i>${esc(c[1])}</span>`);if(p.mood&&MOODS[p.mood])a.push(`<span class=\"pill\"><i>${MOODS[p.mood][0]}</i>Feeling ${MOODS[p.mood][1].toLowerCase()}</span>`);if(p.act&&ACTS[p.act])a.push(`<span class=\"pill\"><i>${ACTS[p.act][0]}</i>${ACTS[p.act][1]}</span>`);if(p.wx)a.push(`<span class=\"pill\">${wxLine(p.wx)}</span>`);if(p.place)a.push(`<span class=\"pill\"><i>📍</i>${esc(p.place)}</span>`);return a.length?`<div class=\"pm\">${a.join('')}</div>`:''};
 const wxHtml=w=>w?`<div class="pm"><span>${wxLine(w)}</span> <button type="button" class="lnk" data-a="rmwx" style="font-size:12px">Remove</button></div>`:'';
 const paintCh=(a,v)=>document.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.classList.toggle('on',b.dataset.k===v));
 const geo=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:12000,maximumAge:600000}):no(new Error('Location is not available on this phone')));
@@ -365,6 +413,7 @@ const DB={
   if(fs)await fs.collection(P+'groups').doc(code).delete();else LS.s('groups',LS.g('groups').filter(g=>g.id!==code))},
  async mkgroup(g){if(fs)await fs.collection(P+'groups').doc(g.id).set(g);else LS.s('groups',[...LS.g('groups'),g])}
 };
+document.addEventListener('click',e=>{if(!V.more||e.target.closest('.mo'))return;V.more=null;setTimeout(()=>document.querySelectorAll('.dm').forEach(x=>x.remove()),0)});
 const REF=(new URLSearchParams(location.search).get('ref')||'').slice(0,40);
 const inviteLink=()=>location.origin+location.pathname+'?join='+encodeURIComponent(CODE)+(MY?'&ref='+encodeURIComponent(MY):'');
 const GUIDE='Be kind and respectful. What is shared here stays here. No spam, hate or harassment. Report anything that feels wrong and moderators will act.';
@@ -431,11 +480,27 @@ function welcome(){const inv=V.invite,c=inv?true:V.flow==='join';applyRoles(inv?
  ${fs?'<button class="lnk" data-a="restore" style="display:block;margin:20px auto 0;text-align:center">Already a member on another phone? Restore my account</button>':''}
  <p class="note">${fs?'Private to your group. Only people with your code can join.':'Demo mode: data stays on this device.'}</p></div></div>`}
 
-function post(p){const c=CAT[p.cat]||CAT.life||['📌','Other','#8A4DFF'],m=mem(p.uid),n=(p.likes||[]).length,liked=(p.likes||[]).includes(MY),cm=p.comments||[],pc=PCOL[m?.path]||'#9B6BFF';
- return `<article class="post ${p.mile?'mile':''}">${p.mile?'<span class="rib">🎉 A big moment</span>':''}<div class="ph"><button class="lnk" data-a="jr" data-id="${p.uid}" aria-label="${esc(m?.name||p.name)}’s journey"><span class="rg" style="--rc:${pc}">${av(p.name,44)}</span></button><div class="n"><b>${esc(m?.name||p.name)}</b><small>${m?PATH[m.path][0]+' '+esc(m.where||PATH[m.path][1])+' · ':''}${ago(p.at)}${p.edited?' · edited':''}${(d=>d<=2?' · '+d+'d left':'')(Math.max(1,Math.ceil((p.at+WEEK-Date.now())/864e5)))}</small></div></div>
- ${p.poster&&p.img?'':`<p>${rich(p.text)}</p>`}${p.place?`<div class="mut">📍 ${esc(p.place)}</div>`:''}${p.img?`<img loading="lazy" alt="Photo shared by ${esc(m?.name||p.name)}" src="${esc(p.img.replace('/upload/','/upload/w_900,q_auto,f_auto/'))}">`:''}${media(p)}
- ${pmeta(p,c)}<div class="act"><button class="${liked?'on':''}" data-a="like" data-id="${p.id}">${p.mile?'👏':'❤️'} ${n||''} ${p.mile?'Proud':'Like'}</button><button data-a="cm" data-id="${p.id}">💬 ${cm.length||''} Comment</button>${(!biz()||grp?.share||grp?.admin===MY)?`<button data-a="shr" data-id="${p.id}">↗ Share</button>`:''}${(()=>{const mine=p.uid===MY||isStaff(MY),pst=p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud;return `<button class="mo ${V.more===p.id?'on':''}" data-a="more" data-id="${p.id}" aria-label="More options" aria-expanded="${V.more===p.id}">⋯</button>`})()}</div>${V.more===p.id?`<div class="act2">${p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud?`<button data-a="postp" data-id="${p.id}">🖼️ Poster</button>`:''}${p.uid===MY||isStaff(MY)?`<button data-a="editp" data-id="${p.id}">✏️ Edit</button><button class="dg" data-a="delp" data-id="${p.id}">🗑️ Delete</button>`:`<button data-a="rep" data-id="${p.id}">🚩 Report</button>`}</div>`:''}
-
+const ICON={
+ heart:'<svg class="ic hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9.1C1.3 8.6 3.2 5 6.7 5c2 0 3.6 1.1 5.3 3.1C13.7 6.1 15.3 5 17.3 5c3.5 0 5.4 3.6 3.9 6.9C19 16.6 12 21 12 21z"/></svg>',
+ comment:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5c0 4.1-4 7.5-9 7.5-1.2 0-2.3-.2-3.3-.5L4 20l1.4-3.6C4.2 15.2 3 13.5 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5z"/></svg>',
+ share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+ verified:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="vf1" d="M12 1.8l2.4 1.8 3-.1 1 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-1 2.9-3-.1L12 22.2l-2.4-1.8-3 .1-1-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7 1-2.9 3 .1z"/><path class="vf2" d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>'};
+const TELRE=/^\s*(?:(?:tel(?:ephone)?|phone|cell|mobile|call|whatsapp|wa|contact)\b\.?\s*(?:no\.?|number|#)?\s*[:\-–]?\s*)?(\+?\d[\d\s()\-]{7,16}\d)\s*$/i;
+const fmtTel=t=>{const d=t.replace(/\D/g,'');return t.trim().startsWith('+')?t.trim():(d.length===10&&d[0]==='0'?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):t.trim())};
+const telHref=t=>{const d=t.replace(/[^\d+]/g,'');return d[0]==='0'?'+27'+d.slice(1):d};
+const postBody=p=>{const t=(p.text||'').trim();if(!t)return '';const L=t.split('\n'),first=L[0].trim(),tel=[],rest=[];
+ L.slice(1).forEach(x=>{const m=TELRE.exec(x);if(m)tel.push(m[1]);else rest.push(x)});
+ if(L.length>1&&first.length>=2&&first.length<=48&&!/[.!?,:;]$/.test(first)&&!/^[#@]/.test(first)&&!TELRE.test(first)&&(tel.length||biz())){const r=rest.join('\n').trim();
+  return `<div class="pb"><h3 class="pt">${esc(first)}</h3><i class="gd"></i>${tel.map(x=>`<a class="pc" href="tel:${esc(telHref(x))}"><span class="pi">📞</span>${esc(fmtTel(x))}</a>`).join('')}${r?`<p>${rich(r)}</p>`:''}</div>`}
+ return `<div class="pb"><p>${rich(t)}</p></div>`};
+function post(p){const c=CAT[p.cat]||CAT.life||['📌','Other','#8A4DFF'],m=mem(p.uid),n=(p.likes||[]).length,liked=(p.likes||[]).includes(MY),cm=p.comments||[],nm=esc(m?.name||p.name);
+ const vb=grp?.admin===p.uid?'Group owner':(grp?.mods||[]).includes(p.uid)?'Moderator':'';
+ const mine=p.uid===MY||isStaff(MY),canPoster=p.uid===MY&&p.text&&!p.img&&!p.vid&&!p.doc&&!p.aud,open=V.more===p.id;
+ const menu=open?`<div class="dm" role="menu">${canPoster?`<button data-a="postp" data-id="${p.id}">🖼️ Make a poster</button>`:''}${mine?`<button data-a="editp" data-id="${p.id}">✏️ Edit post</button><button class="dg" data-a="delp" data-id="${p.id}">🗑️ Delete</button>`:`<button data-a="rep" data-id="${p.id}">🚩 Report</button>`}</div>`:'';
+ return `<article class="post ${p.mile?'mile':''} ${open?'mo-open':''}">${p.mile?'<span class="rib">🎉 A big moment</span>':''}<div class="ph"><button class="lnk" data-a="jr" data-id="${p.uid}" aria-label="${nm}’s journey"><span class="rg">${av(p.name,48)}</span></button><div class="n"><b>${nm}${vb?`<span class="vb" title="${vb}">${ICON.verified}</span>`:''}</b><small>${ago(p.at)}${p.edited?' · edited':''} · 🔒 Group only${(d=>d<=2?' · '+d+'d left':'')(Math.max(1,Math.ceil((p.at+WEEK-Date.now())/864e5)))}</small></div><div class="dd"><button class="mo" data-a="more" data-id="${p.id}" aria-label="More options" aria-expanded="${open}">•••</button>${menu}</div></div>
+ ${p.poster&&p.img?'':postBody(p)}${p.img?`<figure class="ft${p.poster?' ps':''}"><img loading="lazy" alt="Photo shared by ${nm}" src="${esc(p.img.replace('/upload/','/upload/w_900,q_auto,f_auto/'))}">${p.poster?'':'<span class="fo"></span>'}</figure>`:''}${media(p)}
+ ${pmeta(p,c)}${n||cm.length?`<div class="eg">${n?`<span>❤️ ${n} ${n===1?'Like':'Likes'}</span>`:''}${cm.length?`<button class="lnk" data-a="cm" data-id="${p.id}">💬 ${cm.length} ${cm.length===1?'Comment':'Comments'}</button>`:''}</div>`:''}
+ <div class="act"><button class="${liked?'on':''}${V.pop===p.id?' pop':''}" data-a="like" data-id="${p.id}" aria-pressed="${liked}">${ICON.heart}<span>${p.mile?'Proud':'Like'}</span></button><button class="${V.open===p.id?'on':''}" data-a="cm" data-id="${p.id}">${ICON.comment}<span>Comment</span></button>${(!biz()||grp?.share||grp?.admin===MY)?`<button data-a="shr" data-id="${p.id}">${ICON.share}<span>Share</span></button>`:''}</div>
  ${V.open===p.id?`${cm.slice().sort((a,b)=>a.at-b.at).map(x=>`<div class="cm"><b>${esc(x.name)}</b> ${esc(x.text)}${x.edited?' <span class="mut">(edited)</span>':''}${x.uid===MY?` <button class="lnk" style="font-size:12px;color:var(--co)" data-a="editc" data-id="${p.id}" data-at="${x.at}">Edit</button> <button class="lnk" style="font-size:12px;color:var(--co)" data-a="delc" data-id="${p.id}" data-at="${x.at}">Delete</button>`:''}</div>`).join('')}<div style="display:flex;gap:8px;margin-top:10px"><input id="ci-${p.id}" placeholder="Write something kind…" maxlength="300"><button class="btn s" data-a="send" data-id="${p.id}">Send</button></div>`:''}</article>`}
 
 const hero=()=>{const st=stats(),ad=mem(grp?.admin),mods=(grp?.mods||[]).map(mem).filter(Boolean);
@@ -542,7 +607,7 @@ gsign:async()=>{const au=firebase.auth(),prov=new firebase.auth.GoogleAuthProvid
   st='saving your profile';let ex=null;if(fs){try{const d1=await fs.collection(P+'members').doc(MY+'_'+code).get();if(d1.exists)ex=d1.data()}catch(e){console.warn(e)}}const mrec={id:MY+'_'+code,uid:MY,code,name,path,where:val('j-where'),city:val('j-city'),...(ex?{}:{joined:Date.now(),st:(!create&&g.approval)?'pending':'ok'}),...(REF&&REF!==MY&&!ex?{ref:REF}:{})};await DB.put('members',mrec);if(ex&&ex.st==='pending'&&!create){toast('Request sent. An admin will approve you');await loadGroup(code);return}
   store.setItem(P+'myname',name);await loadGroup(code);if(!create)pushTo({type:'join',code});scrollTo(0,0);toast(create&&fs?'Group created. We’re verifying your payment':g.approval&&!create?'Request sent. An admin will approve you':'Welcome to '+g.name+' 💛')}catch(e){console.error(e);toast(/permission/i.test(e.message||'')?'Could not '+(create?'create the group':'join')+' right now. This group may still be waiting for approval, or you were removed from it. Ask the group owner.':'Could not '+(create?'create the group':'join')+' while '+st+': '+(e.message||e))}},
  cat:d=>{V.cat=d.c;render()},cm:d=>{V.open=V.open===d.id?null:d.id;render()},more:d=>{V.more=V.more===d.id?null:d.id;render()},
- like:async d=>{const p=S.posts.find(x=>x.id===d.id);await DB.arr('posts',d.id,'likes',MY,(p.likes||[]).includes(MY));if(!(p.likes||[]).includes(MY))pushTo({type:'like',pid:d.id})},
+ like:async d=>{const p=S.posts.find(x=>x.id===d.id);if(!(p.likes||[]).includes(MY)){V.pop=d.id;setTimeout(()=>{V.pop=null},900)}await DB.arr('posts',d.id,'likes',MY,(p.likes||[]).includes(MY));if(!(p.likes||[]).includes(MY))pushTo({type:'like',pid:d.id})},
  send:async d=>{const t=val('ci-'+d.id);if(!t)return;await DB.arr('posts',d.id,'comments',{uid:MY,name:me().name,text:t.slice(0,300),at:Date.now()});pushTo({type:'comment',pid:d.id})},
  delp:async d=>{V.more=null;if(confirm('Delete this post?'))await DB.del('posts',d.id)},
  compose:composer,
