@@ -72,6 +72,11 @@ exports.handler = async (event) => {
         uids = [ev.uid]; pref = 'reactions';
         msg = { title: gname, body: myName + ' is going to ' + clip(ev.title, 60) };
         break;
+      case 'notice':
+        if (!staff) return json(403, { error: 'Only admins and moderators can do that' });
+        uids = await others(); pref = 'posts';
+        msg = { title: gname, body: '📌 ' + clip(g.pin, 90) };
+        break;
       case 'join':
         uids = [g.admin, ...(g.mods || [])].filter(u => u !== me); pref = 'admin';
         msg = { title: gname, body: myName + ' wants to join your group' };
